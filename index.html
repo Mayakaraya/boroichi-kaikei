@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>ボロ市 会計</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"Hiragino Sans",sans-serif;background:#fff8d6;color:#222}
+header{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;background:#d7261e;color:#fff}
+header h1{font-size:20px;margin:0}
+header button{background:#fff;color:#d7261e;border:0;border-radius:8px;padding:8px 12px;font-size:15px;font-weight:700}
+main{display:grid;grid-template-columns:3fr 2fr;gap:12px;padding:12px}
+.items{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.item{background:#ffd21f;border:3px solid #d7261e;border-radius:16px;padding:16px 8px;text-align:center;font-size:30px;font-weight:900;min-height:170px;position:relative;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.item{background:#000!important;color:#fff;border-color:#000!important}
+.item .subs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.item .subs button{font-size:24px;font-weight:900;padding:16px 4px;border-radius:12px;border:3px solid #fff;background:#444;color:#fff;position:relative}.item .subs small{display:block;font-size:17px}
+.item small{display:block;font-size:20px;font-weight:700;margin-top:6px}
+.item .cnt{position:absolute;top:6px;right:8px;background:#ffd21f;color:#000;border-radius:12px;padding:2px 9px;font-size:15px}
+.panel{background:#fff;border-radius:14px;padding:12px;border:2px solid #eee}
+.lines div{display:flex;justify-content:space-between;font-size:18px;padding:3px 0}
+.total{font-size:40px;font-weight:900;text-align:right;margin:8px 0}
+.pay{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.pay button,.act button{font-size:20px;padding:16px 4px;border-radius:10px;border:2px solid #ccc;background:#fafafa;font-weight:700}
+.change{font-size:24px;text-align:right;margin:8px 0;min-height:30px}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.act .ok{background:#1f9d4a;color:#fff;border-color:#1f9d4a;grid-column:span 2;font-size:24px;padding:16px}
+.sum{margin-top:12px;font-size:16px}
+.sum table{width:100%;border-collapse:collapse}
+.sum td{padding:3px 4px;border-bottom:1px solid #eee}
+.sum td:last-child{text-align:right}
+#edit{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);padding:30px}
+#edit .box{max-height:92vh;overflow:auto;background:#fff;border-radius:14px;padding:16px;max-width:620px;margin:auto}
+#edit table{width:100%}#edit input{width:90px;font-size:18px;padding:6px}
+.presets button{margin:4px;padding:10px 14px;font-size:16px;border-radius:8px;border:2px solid #d7261e;background:#fff}
+.note{font-size:13px;color:#666}
+
+#state{font-size:14px;font-weight:700;background:#fff;color:#1f7a3d;border-radius:8px;padding:3px 8px;margin-left:8px}#state.ng{background:#222;color:#ffd21f}
+@media(max-width:760px){main{grid-template-columns:1fr}header{flex-wrap:wrap}.item{min-height:110px;font-size:24px}}
+</style>
+</head>
+<body>
+<header><h1>ボロ市 会計 <span id="state"></span></h1><div><button id="priceBtn">値段を変える</button> <button id="undo">1つ前の会計を取消</button> <button id="openAdmin">管理</button></div></header>
+<main>
+  <section>
+    <div class="items" id="items"></div>
+  </section>
+  <section class="panel">
+    <b>今のお客さん</b>
+    <div class="lines" id="lines"></div>
+    <div class="total" id="total">0円</div>
+    <b>お預かり（よくある金額）</b>
+    <div class="pay" id="quick"></div>
+    <div style="font-size:20px;text-align:right;margin:6px 0">入力: <b id="kpv">0</b>円</div>
+    <div class="pay" id="keypad"></div>
+    <div class="change" id="change"></div>
+    <div class="act">
+      <button id="minus">1つ減らす</button><button id="clear">やり直し</button>
+      <button class="ok" id="ok">会計する</button>
+    </div>
+  </section>
+</main>
+<div id="pin" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);padding:30px"><div class="box" style="background:#fff;border-radius:14px;padding:16px;max-width:420px;margin:auto">
+  <b id="pinTitle">暗証番号</b><br>
+  <input id="pinIn" type="password" inputmode="numeric" style="font-size:28px;width:200px;margin:12px 0;padding:6px"><br>
+  <span id="pinMsg" class="note"></span><br>
+  <button id="pinOk" style="font-size:18px;padding:10px 18px">OK</button> <button id="pinCancel" style="font-size:18px;padding:10px 18px">閉じる</button>
+</div></div>
+<div id="admin" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.5);padding:30px"><div class="box" style="background:#fff;border-radius:14px;padding:16px;max-width:620px;margin:auto">
+  <b>管理ページ</b>
+  <div class="sum"><b><span id="scope">今日の売上</span></b> <span id="dayTotal"></span>
+  <table id="sumTable"></table></div>
+  <p class="note" id="adminNote"></p>
+  <button id="openEdit" style="font-size:18px;padding:10px 18px">値段を変える</button>
+  <button id="openSetup" style="font-size:16px;padding:8px 12px">端末名・合言葉</button>
+  <button id="closeAdmin" style="font-size:18px;padding:10px 18px">閉じる</button>
+</div></div>
+<div id="edit"><div class="box">
+  <b>値段を変える</b>
+  <div class="presets">決めてある段階: <span id="presetBtns"></span></div>
+  <table id="editTable"></table>
+  <p class="note">2本の値段を空にすると、2本セットなし（1本の値段×本数）。</p>
+  <button id="saveEdit" style="font-size:18px;padding:10px 18px">決定</button> <button id="closeEdit" style="font-size:18px;padding:10px 18px">閉じる</button>
+</div></div>
+<div id="setup" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);padding:30px"><div class="box" style="background:#fff;border-radius:14px;padding:16px;max-width:460px;margin:auto">
+  <b>はじめの設定（この端末で1回だけ）</b>
+  <p>端末の名前<br><input id="devIn" placeholder="例: iPad Pro" style="font-size:22px;width:100%;padding:8px"></p>
+  <p>合言葉（6桁の数字）<br><input id="keyIn" type="text" inputmode="numeric" autocomplete="off" style="font-size:28px;width:200px;padding:8px"></p>
+  <p class="note" id="setupMsg">合言葉は、スプレッドシート「ボロ市会計」の「合言葉」タブにあります。</p>
+  <button id="setupOk" style="font-size:20px;padding:12px 22px">始める</button> <button id="setupLater" style="font-size:16px;padding:10px 14px">あとで（この端末だけで会計する）</button>
+</div></div>
+<script>
+(function () {
+'use strict';
+// 古い iPad の Safari でも動くよう、ES5 だけで書く
+var API = 'https://script.google.com/macros/s/AKfycbw_gk6l25q0i-qX0uBTDsGFmYt3bAAuixgaLPG8rb-R1VHflfT2_wO8RZx82xQgdqUE/exec';
+var K = 'boroichi-pos-v3', PK = 'boroichi-pos-pin';
+var DEFAULT = [
+  { id: 'frank', name: 'フランク', one: 300, two: 500 }, { id: 'churros', name: 'チュロス', one: 500, two: 900 },
+  { id: 'ika', name: 'イカ焼き', one: 400, two: null }, { id: 'tsukune', name: 'つくね', one: 200, two: null },
+  { id: 'oshiruko', name: 'おしるこ', one: 300, two: null }, { id: 'ramune', name: 'ラムネ', one: 200, two: null }];
+var ORDER = DEFAULT.map(function (i) { return i.id; });
+function $(id) { return document.getElementById(id); }
+function copy(o) { return JSON.parse(JSON.stringify(o)); }
+function has(o, k) { return Object.prototype.hasOwnProperty.call(o, k); }
+function pad(n) { return (n < 10 ? '0' : '') + n; }
+function day(t) { var d = new Date(t + 9 * 3600000); return d.getUTCFullYear() + pad(d.getUTCMonth() + 1) + pad(d.getUTCDate()); }
+function yen(v) { return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '円'; }
+function rnd() { return Math.random().toString(36).slice(2, 8); }
+
+var st = null;
+try { st = JSON.parse(localStorage.getItem(K)); } catch (e) {}
+if (!st || !st.items) st = { items: copy(DEFAULT), sales: [], q: [], bad: [], n: 0, dev: '', key: '', srv: null };
+var cart = {}, paid = 0, last = [], kp = '', busy = false, online = null, pendingItems = null, saveOk = true;
+function save() { try { localStorage.setItem(K, JSON.stringify(st)); saveOk = true; } catch (e) { saveOk = false; } }
+
+function keys() {
+  var a = [];
+  st.items.forEach(function (it) {
+    a.push({ k: it.id, it: it, label: it.two ? it.name + ' 1本' : it.name, p: it.one, n: 1 });
+    if (it.two) a.push({ k: it.id + '__2', it: it, label: it.name + ' 2本', p: it.two, n: 2 });
+  });
+  return a;
+}
+function cartTotal() { return keys().reduce(function (s, x) { return s + (cart[x.k] || 0) * x.p; }, 0); }
+function clearCart() { cart = {}; last = []; paid = 0; kp = ''; $('kpv').textContent = '0'; usePending(); }
+function usePending() { if (pendingItems && !cartTotal()) { st.items = pendingItems; pendingItems = null; save(); } }
+
+// 今日の合計。つながっていれば全端末分（まだ送れていない分も足す）、だめならこの端末の分
+function localToday(onlyUnsent) {
+  var o = { total: 0, count: 0, qty: {} }, d = day(Date.now());
+  st.sales.forEach(function (s) {
+    if (s.cancel || day(s.t) !== d || (onlyUnsent && s.sent)) return;
+    o.total += s.total; o.count++;
+    s.lines.forEach(function (l) { o.qty[l.id] = (o.qty[l.id] || 0) + l.qty; });
+  });
+  return o;
+}
+function today() {
+  var srv = st.srv;
+  if (!srv || srv.day !== day(Date.now()) || Date.now() - srv.at > 300000) { var l = localToday(false); l.all = false; return l; }
+  var u = localToday(true), o = { total: srv.total + u.total, count: srv.count + u.count, qty: {}, all: true };
+  st.items.forEach(function (it) { o.qty[it.id] = (srv.qty[it.name] || 0) + (u.qty[it.id] || 0); });
+  // 送る前の取消は、すでに表にある会計から引く
+  st.sales.forEach(function (s) {
+    if (!s.cancel || s.cancelSent || !s.sent || day(s.t) !== srv.day) return;
+    o.total -= s.total; o.count--; s.lines.forEach(function (l) { o.qty[l.id] -= l.qty; });
+  });
+  return o;
+}
+
+function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+function priceBtn(cls, label, p, k) {
+  var b = el('button', cls, label); b.appendChild(el('small', '', yen(p)));
+  if (cart[k]) b.appendChild(el('span', 'cnt', cart[k]));
+  b.onclick = function () { cart[k] = (cart[k] || 0) + 1; last.push(k); paid = 0; render(); };
+  return b;
+}
+function render() {
+  var box = $('items'); box.innerHTML = '';
+  st.items.forEach(function (it) {
+    if (!it.two) { box.appendChild(priceBtn('item', it.name, it.one, it.id)); return; }
+    var d = el('div', 'item', it.name), sb = el('div', 'subs');
+    sb.appendChild(priceBtn('', '1本', it.one, it.id)); sb.appendChild(priceBtn('', '2本', it.two, it.id + '__2'));
+    d.appendChild(sb); box.appendChild(d);
+  });
+  var L = $('lines'); L.innerHTML = '';
+  keys().forEach(function (x) {
+    var n = cart[x.k]; if (!n) return;
+    var d = el('div'); d.appendChild(el('span', '', x.label + ' ×' + n)); d.appendChild(el('span', '', yen(n * x.p))); L.appendChild(d);
+  });
+  var t = cartTotal(); $('total').textContent = yen(t); quick(t);
+  $('change').textContent = paid ? 'お預かり ' + yen(paid) + (paid >= t ? ' → お釣り ' + yen(paid - t) : ' → あと ' + yen(t - paid) + ' 足りない') : '';
+  renderSum();
+}
+function renderSum() {
+  var o = today(), tb = $('sumTable'), n = st.q.length, s = $('state');
+  $('scope').textContent = o.all ? '今日の売上（全部の端末）' : '今日の売上（この端末の分だけ）';
+  $('dayTotal').textContent = yen(o.total) + '（' + o.count + '件）';
+  tb.innerHTML = '';
+  st.items.forEach(function (it) { var tr = el('tr'); tr.appendChild(el('td', '', it.name)); tr.appendChild(el('td', '', (o.qty[it.id] || 0) + '本')); tb.appendChild(tr); });
+  var ng = true, m;
+  if (!saveOk) m = 'この端末に保存できません';
+  else if (st.bad.length) m = '受け付けられなかった ' + st.bad.length + '件';
+  else if (!st.key) m = 'この端末だけで会計中' + (n ? '（未送信 ' + n + '件）' : '');
+  else if (online === 'key') m = '合言葉が違います（未送信 ' + n + '件）';
+  else if (n) m = '未送信 ' + n + '件';
+  else if (online === false) m = 'つながっていません';
+  else { m = online ? '送信済み' : '確認中'; ng = false; }
+  s.textContent = m; s.className = ng ? 'ng' : '';
+  $('adminNote').textContent = '端末名: ' + (st.dev || '未設定') + '。売上はスプレッドシート「ボロ市会計」に集まります。つながらない間はこの端末に貯めて、つながったら自動で送ります。' +
+    (st.bad.length ? ' 受け付けられなかった理由: ' + st.bad[st.bad.length - 1].err : '');
+}
+function quick(t) {
+  var q = $('quick'); q.innerHTML = '';
+  if (!t) { for (var i = 0; i < 4; i++) { var b0 = el('button', '', '品物を押すと出ます'); b0.disabled = true; b0.style.cssText = 'font-size:14px;padding:18px 4px;color:#999'; q.appendChild(b0); } return; }
+  var c = [t, Math.ceil(t / 500) * 500, Math.ceil(t / 1000) * 1000, Math.ceil(t / 5000) * 5000, 10000];
+  c.filter(function (v, i) { return v >= t && c.indexOf(v) === i; }).slice(0, 4).forEach(function (v) {
+    var b = el('button', '', v === t ? 'ちょうど' : yen(v)); b.style.cssText = 'font-size:24px;padding:18px 4px';
+    b.onclick = function () { paid = v; kp = ''; $('kpv').textContent = '0'; render(); }; q.appendChild(b);
+  });
+}
+['7', '8', '9', 'C', '4', '5', '6', '00', '1', '2', '3', '0'].forEach(function (k) {
+  var b = el('button', '', k); b.style.fontSize = '22px';
+  b.onclick = function () { if (k === 'C') kp = ''; else if (kp.length + k.length <= 6) kp = (kp + k).replace(/^0+/, ''); $('kpv').textContent = yen(+kp || 0).slice(0, -1); };
+  $('keypad').appendChild(b);
+});
+(function () {
+  var b = el('button', '', 'この金額でお預かり'); b.style.gridColumn = 'span 4'; b.style.fontSize = '20px';
+  b.onclick = function () { if (+kp) { paid = +kp; kp = ''; $('kpv').textContent = '0'; render(); } };
+  $('keypad').appendChild(b);
+})();
+
+$('minus').onclick = function () { var k = last.pop(); if (k && cart[k]) { cart[k]--; if (!cart[k]) delete cart[k]; } paid = 0; usePending(); render(); };
+$('clear').onclick = function () { clearCart(); render(); };
+function push(op) { op.n = ++st.n; op.t = op.t || Date.now(); st.q.push(op); }
+$('ok').onclick = function () {
+  var t = cartTotal(); if (!t) return;
+  var now = Date.now(), id = (st.dev || 'no-name').replace(/\s+/g, '_') + '-' + now + '-' + rnd(), lines = [];
+  keys().forEach(function (x) { var n = cart[x.k]; if (n) lines.push({ id: x.it.id, qty: n * x.n, set: x.n, amount: n * x.p }); });
+  st.sales.push({ id: id, t: now, lines: lines, total: t, sent: false });
+  push({ type: 'sale', id: id, t: now, dev: st.dev || '名前なし', lines: lines, total: t });
+  // 2日より前の送り終わった記録は端末から消す（表には残る）
+  st.sales = st.sales.filter(function (s) { return !s.sent || now - s.t < 172800000; });
+  save(); clearCart(); render(); flush();
+};
+$('undo').onclick = function () {
+  for (var i = st.sales.length - 1; i >= 0; i--) if (!st.sales[i].cancel) break;
+  if (i < 0 || day(st.sales[i].t) !== day(Date.now())) { alert('この端末に、取り消せる今日の会計はありません'); return; }
+  var s = st.sales[i];
+  if (!confirm('この端末の1つ前の会計（' + yen(s.total) + '）を取り消しますか？')) return;
+  s.cancel = true; push({ type: 'cancel', id: s.id }); save(); render(); flush();
+};
+
+// 送信。貯めた分を古い順に送り、受け付けた分だけ消す
+function flush() {
+  if (busy || !st.key) { renderSum(); return; }
+  busy = true;
+  var ops = st.q.slice(0, 50), x = new XMLHttpRequest(), key = st.key;
+  function end(r) {
+    busy = false;
+    if (!r || !r.ok) { online = r && r.err === 'key' ? 'key' : false; renderSum(); return; }
+    online = true;
+    (r.res || []).forEach(function (z) {
+      var op = null; st.q = st.q.filter(function (o) { if (o.n === z.n) { op = o; return false; } return true; });
+      if (!op) return;
+      if (!z.ok) { st.bad.push({ op: op, err: z.err }); return; }
+      st.sales.forEach(function (s) { if (s.id === op.id) { if (op.type === 'sale') s.sent = true; if (op.type === 'cancel') s.cancelSent = true; } });
+    });
+    var t = r.today; st.srv = { day: day(Date.now()), at: Date.now(), total: t.total, count: t.count, qty: t.qty };
+    if (!st.q.some(function (o) { return o.type === 'price'; })) {
+      var items = r.prices.slice().sort(function (a, b) { return ORDER.indexOf(a.id) - ORDER.indexOf(b.id); });
+      if (JSON.stringify(items) !== JSON.stringify(st.items)) { if (cartTotal()) pendingItems = items; else { st.items = items; pendingItems = null; } }
+    }
+    save(); render();
+    if (st.q.length) setTimeout(flush, 200);
+  }
+  x.open('POST', API); x.timeout = 40000;
+  x.setRequestHeader('Content-Type', 'text/plain;charset=utf-8');
+  x.onload = function () { var r = null; try { r = JSON.parse(x.responseText); } catch (e) {} end(r); };
+  x.onerror = x.ontimeout = x.onabort = function () { end(null); };
+  try { x.send(JSON.stringify({ key: key, ops: ops })); } catch (e) { end(null); }
+}
+setInterval(flush, 60000); setInterval(function () { if (st.q.length) flush(); }, 15000);
+window.addEventListener('online', flush); window.addEventListener('focus', flush);
+
+// 管理
+function getPin() { try { return localStorage.getItem(PK); } catch (e) { return null; } }
+$('openAdmin').onclick = function () { $('pinIn').value = ''; $('pinMsg').textContent = ''; $('pinTitle').textContent = getPin() ? '暗証番号を入れてください' : '管理ページの暗証番号を決めてください（この端末だけに保存）'; $('pin').style.display = 'block'; $('pinIn').focus(); };
+$('pinCancel').onclick = function () { $('pin').style.display = 'none'; };
+$('pinOk').onclick = function () {
+  var v = $('pinIn').value.trim(), cur = getPin(); if (!v) return;
+  if (cur && v !== cur) { $('pinMsg').textContent = '違います'; return; }
+  if (!cur) try { localStorage.setItem(PK, v); } catch (e) {}
+  $('pin').style.display = 'none'; $('admin').style.display = 'block'; renderSum(); flush();
+};
+$('closeAdmin').onclick = function () { $('admin').style.display = 'none'; };
+
+// 値段
+function fillEdit(src) { src.forEach(function (i) { $('o_' + i.id).value = i.one; $('t_' + i.id).value = i.two || ''; }); }
+function openEditor() {
+  $('admin').style.display = 'none';
+  $('editTable').innerHTML = '<tr><td></td><td>1本</td><td>2本</td></tr>' + ORDER.map(function (id) { return '<tr><td id="n_' + id + '"></td><td><input type="number" inputmode="numeric" id="o_' + id + '"></td><td><input type="number" inputmode="numeric" id="t_' + id + '"></td></tr>'; }).join('');
+  st.items.forEach(function (i) { $('n_' + i.id).textContent = i.name; });
+  fillEdit(pendingItems || st.items);
+  var pb = $('presetBtns'); pb.innerHTML = ''; var b = el('button', '', '通常'); b.onclick = function () { fillEdit(DEFAULT); }; pb.appendChild(b);
+  $('edit').style.display = 'block';
+}
+$('openEdit').onclick = $('priceBtn').onclick = openEditor;
+$('closeEdit').onclick = function () { $('edit').style.display = 'none'; };
+$('saveEdit').onclick = function () {
+  var ch = [], bad = false, base = pendingItems || st.items, next = copy(base);
+  next.forEach(function (i) {
+    var o = +$('o_' + i.id).value, tv = $('t_' + i.id).value, t = tv === '' ? null : +tv;
+    if (!(o > 0 && o <= 100000 && o % 1 === 0) || (t !== null && !(t > 0 && t <= 100000 && t % 1 === 0))) { bad = true; return; }
+    if (o !== i.one || t !== i.two) { i.one = o; i.two = t; ch.push({ id: i.id, one: o, two: t }); }
+  });
+  if (bad) { alert('値段は1円以上の数字で入れてください'); return; }
+  st.items = next; pendingItems = null; clearCart();
+  if (ch.length) push({ type: 'price', items: ch });
+  save(); $('edit').style.display = 'none'; render(); flush();
+};
+
+// はじめの設定
+function openSetup() { $('devIn').value = st.dev; $('keyIn').value = st.key; $('setup').style.display = 'block'; }
+$('openSetup').onclick = function () { $('admin').style.display = 'none'; openSetup(); };
+$('setupLater').onclick = function () { if (!st.dev) st.dev = $('devIn').value.trim(); save(); $('setup').style.display = 'none'; render(); };
+$('setupOk').onclick = function () {
+  var d = $('devIn').value.trim(), k = $('keyIn').value.replace(/[０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 65248); }).replace(/\s/g, '');
+  if (!d || !k) { $('setupMsg').textContent = '端末の名前と合言葉の両方を入れてください'; return; }
+  st.dev = d.slice(0, 30); st.key = k; save(); $('setup').style.display = 'none'; online = null; render(); flush();
+};
+render(); if (!st.key) openSetup(); else flush();
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js')['catch'](function () {});
+})();
+</script>
+</body>
+</html>
