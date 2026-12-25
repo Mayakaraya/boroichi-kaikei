@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>NAWOD 会計</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><meta name="format-detection" content="telephone=no">
+<style>
+:root{color-scheme:light;--bg:#f3efe4;--paper:#fffdf8;--ink:#2a2420;--or:#e45608;--ord:#a83c00;--mut:#5f574f;--ln:#d6ccb7;--ok:#1d6b3f;--bad:#b3261e;--jp:"Hiragino Sans","Noto Sans CJK JP","Noto Sans JP",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--jp);-webkit-user-select:none;user-select:none;-webkit-text-size-adjust:100%}
+button,input,select{font:inherit;color:inherit}
+button{touch-action:manipulation;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+button:disabled{opacity:.4}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;padding-top:calc(8px + env(safe-area-inset-top));background:var(--ink);color:#fff}
+header b{flex:1;font-size:17px;line-height:1.25}header b small{display:block;font-size:12px;font-weight:400;color:#d9d0bc}
+header button{min-height:44px;padding:0 14px;border-radius:10px;background:#463d37;font-weight:700}
+main{max-width:640px;margin:auto;padding:12px 12px 24px}
+.warn{background:#fff3d6;border:1px solid #d9a63a;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:15px}
+.warn button{margin-top:8px}.warn.bad{background:#fde7e4;border-color:var(--bad)}
+.it{background:var(--paper);border:1px solid var(--ln);border-radius:16px;padding:12px;margin-bottom:12px}
+.it h2{margin:0 0 8px;font-size:19px;line-height:1.3}
+.sz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.v{position:relative}
+.add{width:100%;min-height:86px;border:2px solid var(--ink);border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.25}
+.add:active{background:#fbe3d2}.v.on .add{border-color:var(--or);background:#fff4ec}
+.add i{font-style:normal;font-weight:700;font-size:16px}.add b{font-size:25px;font-variant-numeric:tabular-nums}.add b small{font-size:14px}
+.ct{display:flex;align-items:center;justify-content:space-between;margin-top:8px}
+.ct button{width:56px;height:46px;border-radius:12px;border:2px solid var(--ink);background:#fff;font-size:26px;font-weight:700;line-height:1}
+.ct b{font-size:24px;font-variant-numeric:tabular-nums}
+.bar{position:sticky;bottom:0;background:var(--bg);padding:10px 0 calc(10px + env(safe-area-inset-bottom));border-top:2px solid var(--ink)}
+.sum{display:flex;justify-content:space-between;align-items:baseline;font-weight:700;margin-bottom:8px}
+.sum b{font-size:40px;line-height:1.1;font-variant-numeric:tabular-nums}.sum small{font-size:18px}
+.go{width:100%;min-height:64px;border-radius:16px;background:var(--or);color:#fff;font-size:22px;font-weight:800}
+.two{display:grid;grid-template-columns:1fr 2fr;gap:10px}
+.s{min-height:48px;border-radius:12px;border:2px solid var(--ink);font-weight:700;background:#fff;padding:0 14px}
+.w{width:100%}
+.tot{text-align:center;padding:6px 0 10px}.tot b{display:block;font-size:64px;line-height:1.05;font-variant-numeric:tabular-nums}.tot b small{font-size:26px}
+.ls{background:var(--paper);border:1px solid var(--ln);border-radius:14px;padding:8px 14px;margin:0 0 14px}
+.l{display:flex;justify-content:space-between;gap:8px;padding:4px 0;font-size:17px}.l span:last-child{flex:none;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pay{display:grid;gap:12px;margin-bottom:14px}
+.pay button{min-height:88px;border-radius:18px;color:#fff;font-size:26px;font-weight:800;line-height:1.25}
+.pay small{display:block;font-size:14px;font-weight:400}
+.pc{background:#2f6b45}.pk{background:#22406e}.pp{background:#c4102f}
+.cs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.cs button{min-height:56px;background:#fff;border:2px solid var(--ln);border-radius:12px;font-weight:700;font-size:18px}
+.ch{border-radius:16px;padding:12px 16px;background:#e8dfcb;margin-bottom:14px}.ch.ok{background:var(--ink);color:#fff}
+.ch p{margin:0;display:flex;justify-content:space-between;font-size:17px}.ch .sum{margin:4px 0 0}
+.done{border-radius:20px;padding:20px 16px;text-align:center;color:#fff;background:var(--ok);margin-bottom:14px}
+.done b{display:block;font-size:48px;line-height:1.15;font-variant-numeric:tabular-nums}
+.box{background:var(--paper);border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:14px}.box h3{margin:0 0 6px;font-size:18px}.box p{margin:0 0 10px}
+.st{display:grid;gap:10px}
+table{border-collapse:collapse;width:100%;font-size:16px}td,th{padding:8px 4px;border-bottom:1px solid var(--ln);text-align:right;font-variant-numeric:tabular-nums;vertical-align:top}td:first-child,th:first-child{text-align:left}td:not(:first-child),td .s{white-space:nowrap}td .s{padding:0 10px;font-size:14px}
+.x td{color:#7d746a;text-decoration:line-through}.x td:last-child{text-decoration:none}
+label{display:block;font-weight:700;margin:0 0 12px}label input,label select{display:block;width:100%;min-height:48px;border:2px solid var(--ink);border-radius:12px;background:#fff;padding:0 12px;font-size:18px;font-weight:400;margin-top:4px;-webkit-user-select:text;user-select:text}
+.m{color:var(--mut);font-size:14px}
+@media(max-width:350px){.tot b{font-size:52px}.add b{font-size:21px}}
+</style></head><body>
+<header><b id="ttl"></b><button id="bh">会計</button><button id="bs">集計</button><button id="bc">設定</button></header>
+<main id="m" aria-live="polite"></main>
+<script>
+(function(){
+'use strict';
+/* ===== ここだけ直す ===== */
+var APP_ID='';   // Square Developer の Application ID（sq0idp- で始まる公開用の番号）。Access token は絶対に入れない
+var EVENTS=[
+ {id:'mimi1226',name:'耳破壊 12/26',items:[
+  {id:'roll',name:'NAWODロール',short:'ロール',v:[['h','ハーフ',500],['f','フル',1000]]},
+  {id:'pork',name:'ブラックポークカリー＆ライス',short:'ポークカリー',v:[['h','ハーフ',700],['f','フル',1400]]},
+  {id:'cashew',name:'スパイスカシュー',short:'カシュー',v:[['o','1つ',500]]}]},
+ // ラップスターは値段が決まったら、null を数字に変えるだけ
+ {id:'starz1229',name:'ラップスター 12/29',items:[
+  {id:'kottu',name:'コットゥロティ',short:'コットゥ',v:[['o','1つ',null]]},
+  {id:'top',name:'トッピング',short:'トッピング',v:[['m','肉',null],['c','チーズ',null],['g','グリーンチリペースト',null]]},
+  {id:'tea',name:'スリランカ式ミルクティー',short:'ミルクティー',v:[['o','1つ',null]]},
+  {id:'egb',name:'EGB',short:'EGB',v:[['o','1つ',null]]},
+  {id:'lion',name:'ライオンラガー',short:'ライオン',adult:1,v:[['o','1つ',null]]}]}];
+/* ======================== */
+var K='nawod-kaikei-1',LK={cash:'現金',card:'カード',paypay:'PayPay'};
+var $=function(i){return document.getElementById(i)},yen=function(n){return Number(n).toLocaleString('ja-JP')};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})},p2=function(n){return('0'+n).slice(-2)};
+var dk=function(t){var d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},hm=function(t){var d=new Date(t);return d.getHours()+':'+p2(d.getMinutes())};
+var ua=navigator.userAgent,AND=/Android/i.test(ua),IOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+var HERE=location.origin+location.pathname.replace(/index\.html$/,''),S,stored=true,ask='',launchedAt=0;
+function fresh(){return{dev:'',ev:EVENTS[0].id,no:0,cart:{},got:0,view:'menu',cur:'',msg:null,sales:[],float:{},count:{},hand:false}}
+function load(){S=fresh();try{var o=JSON.parse(localStorage.getItem(K));if(o&&o.sales)for(var k in o)S[k]=o[k]}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(S));stored=true}catch(e){stored=false}}
+function mut(f){load();f();save();draw()}
+function ev(){return EVENTS.filter(function(e){return e.id===S.ev})[0]||EVENTS[0]}
+function lines(cart){var r=[];ev().items.forEach(function(i){i.v.forEach(function(v){var n=(cart||S.cart)[i.id+'.'+v[0]];if(n&&v[2]!==null)r.push({k:i.id+'.'+v[0],nm:i.name+(i.v.length>1?' '+v[1]:''),sh:i.short+(i.v.length>1?v[1]:''),n:n,p:v[2],t:n*v[2]})})});return r}
+function sumL(l){return l.reduce(function(a,x){return a+x.t},0)}
+function sale(id){return S.sales.filter(function(s){return s.id===id})[0]}
+function api(){return !!APP_ID&&!S.hand&&(IOS||AND)}
+function waits(){return S.sales.filter(function(s){return s.st==='wait'})}
+
+/* ---- Square を開く ---- */
+function note(s){return(ev().name.replace(/ .*/,'')+' '+s.no+' '+s.l.map(function(x){return x.sh+'×'+x.n}).join(' ')).slice(0,400)}
+function url(s){var t=s.pay==='paypay';
+ if(AND)return'intent:#Intent;action=com.squareup.pos.action.CHARGE;package=com.squareup;S.com.squareup.pos.WEB_CALLBACK_URI='+encodeURIComponent(HERE)+';S.com.squareup.pos.CLIENT_ID='+APP_ID+';S.com.squareup.pos.API_VERSION=v2.0;i.com.squareup.pos.TOTAL_AMOUNT='+s.tot+';S.com.squareup.pos.CURRENCY_CODE=JPY;S.com.squareup.pos.TENDER_TYPES='+(t?'com.squareup.pos.TENDER_PAYPAY':'com.squareup.pos.TENDER_CARD')+';S.com.squareup.pos.NOTE='+encodeURIComponent(note(s))+';S.com.squareup.pos.REQUEST_METADATA='+s.id+';end';
+ return'square-commerce-v1://payment/create?data='+encodeURIComponent(JSON.stringify({amount_money:{amount:String(s.tot),currency_code:'JPY'},callback_url:HERE,client_id:APP_ID,version:'1.3',notes:note(s),state:s.id,options:{supported_tender_types:[t?'PAYPAY':'CREDIT_CARD'],auto_return:true}}))}
+function start(pay,test){var u='';
+ mut(function(){var l=test?[{k:'test',nm:'試し（売上に入れない）',sh:'試し',n:1,p:100,t:100}]:lines();if(!l.length)return;
+  if(S.cur&&sale(S.cur)&&sale(S.cur).st==='wait'&&S.view==='wait')return;
+  S.no++;var s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),no:(S.dev||'電話')+'-'+S.no,ev:S.ev,at:Date.now(),l:l,tot:sumL(l),pay:pay,st:'wait',via:api()?'api':'hand'};if(test)s.test=1;
+  S.sales.push(s);S.cur=s.id;S.view='wait';S.msg=null;if(!test){S.cart={};S.got=0}
+  if(s.via==='api')u=url(s)});
+ if(u&&stored){launchedAt=Date.now();location.href=u;setTimeout(function(){if(!document.hidden)draw()},4000)}}
+
+/* ---- Square からの戻り ---- */
+var ERR={payment_canceled:'Squareで「やめる」が押された。お金は動いていない。',TRANSACTION_CANCELED:'Squareで「やめる」が押された。お金は動いていない。',
+ not_logged_in:'この電話はSquareに入っていない。Squareアプリに入ってから、もう一度。',USER_NOT_LOGGED_IN:'この電話はSquareに入っていない。Squareアプリに入ってから、もう一度。',NO_EMPLOYEE_LOGGED_IN:'Squareのスタッフの画面が閉じている。開けてから、もう一度。',
+ no_network_connection:'電波がない。現金にするか、つながってからもう一度。',NO_NETWORK:'電波がない。現金にするか、つながってからもう一度。',
+ unsupported_tender_type:'この支払い方法は、この電話のSquareでは使えない。',invalid_tender_type:'この支払い方法は、この電話のSquareでは使えない。',
+ user_not_active:'Squareのアカウントで、カードの受付がまだ使えない。',USER_NOT_ACTIVATED:'Squareのアカウントで、カードの受付がまだ使えない。',
+ client_not_authorized_for_user:'Squareに登録した番号が合っていない。宮澤さんに見てもらう。',UNAUTHORIZED_CLIENT_ID:'Squareに登録した番号か戻り先が合っていない。宮澤さんに見てもらう。',data_invalid:'Squareに登録した番号か戻り先が合っていない。宮澤さんに見てもらう。',
+ TRANSACTION_ALREADY_IN_PROGRESS:'Squareに前の会計が残っている。Squareアプリで前の会計を終わらせてから、もう一度。',could_not_perform:'Squareに前の会計が残っているかもしれない。Squareアプリを見てから、もう一度。',amount_too_small:'金額が小さすぎて、Squareで受けられない。'};
+function back(){var q=new URLSearchParams(location.search),r=null,P='com.squareup.pos.';
+ if(q.get('data')){try{var d=JSON.parse(q.get('data'));r={state:d.state,ok:d.status==='ok',tx:d.transaction_id||'',err:d.error_code||''}}catch(e){r={state:'',ok:false,err:'data'}}}
+ else if(q.get(P+'REQUEST_METADATA')||q.get(P+'ERROR_CODE')||q.get(P+'CLIENT_TRANSACTION_ID')){var e=(q.get(P+'ERROR_CODE')||'').replace(/^com\.squareup\.pos\.(ERROR_)?/,'');r={state:q.get(P+'REQUEST_METADATA'),ok:!e,tx:q.get(P+'SERVER_TRANSACTION_ID')||'',err:e}}
+ if(!r)return;
+ history.replaceState(null,'',location.pathname);
+ load();var s=sale(r.state);
+ if(!s)S.msg={bad:1,t:'Squareから戻ったけれど、この画面には元の会計がない。会計を始めたSafariの画面で「確かめ待ち」を見て直す。'};
+ else if(r.ok&&r.tx){if(s.st==='paid'){if(!s.tx)s.tx=r.tx}
+  else{var late=s.st==='void';s.st='paid';s.tx=r.tx;s.done=Date.now();s.by='square';if(late)S.msg={bad:1,t:s.no+' の '+yen(s.tot)+'円は、あとから「通った」と戻ってきた。同じお客さんから二重にもらっていないか、Squareの「取引」を見る。'};else S.msg=null;
+   if(S.cur===s.id||!lines().length){S.cur=s.id;S.view='done'}}}
+ else if(r.ok){if(s.st==='wait'){s.off=1;S.cur=s.id;S.view='wait';S.msg={bad:1,t:'Squareは受けたけれど、電波のない所で受けた形。まだ売上に入れていない。Squareの「取引」で確かめる。'}}}
+ else if(s.st==='wait'){fail(s,ERR[r.err]||'Squareで支払いが終わらなかった（'+r.err+'）。Squareの「取引」にこの会計がないのを見てから、もう一度。')}
+ save()}
+function fail(s,t){s.st='void';s.why=t;S.msg={bad:1,t:t};
+ if(s.test){S.view='set';S.cur='';return}
+ if(!Object.keys(S.cart).length&&s.ev===S.ev){s.l.forEach(function(x){S.cart[x.k]=x.n});S.view='pay'}else if(S.view==='wait')S.view='menu';S.cur=''}
+
+/* ---- 集計 ---- */
+function day(d){var a=S.sales.filter(function(s){return dk(s.at)===d&&s.ev===S.ev&&!s.test}),r={a:a,cash:0,card:0,paypay:0,n:0,q:{},wait:0};
+ a.forEach(function(s){if(s.st==='wait')r.wait+=s.tot;if(s.st!=='paid')return;r[s.pay]+=s.tot;r.n++;s.l.forEach(function(x){var o=r.q[x.k]=r.q[x.k]||{nm:x.nm,n:0,t:0};o.n+=x.n;o.t+=x.t})});
+ var q={};ev().items.forEach(function(i){i.v.forEach(function(v){var k=i.id+'.'+v[0];if(r.q[k])q[k]=r.q[k]})});r.q=q;r.sq=r.card+r.paypay;r.all=r.sq+r.cash;return r}
+function text(){var d=dk(Date.now()),r=day(d),f=S.float[d],c=S.count[d];
+ return[ev().name+' / '+(S.dev||'電話')+' / '+d+' '+hm(Date.now()),'合計 '+yen(r.all)+'円（'+r.n+'会計）','現金 '+yen(r.cash)+'円','Square '+yen(r.sq)+'円（カード '+yen(r.card)+' / PayPay '+yen(r.paypay)+'）'].concat(r.wait?['確かめ待ち '+yen(r.wait)+'円（合計に入れていない）']:[],Object.keys(r.q).map(function(k){return r.q[k].nm+' '+r.q[k].n+' / '+yen(r.q[k].t)+'円'}),f!=null?['始めのお釣り '+yen(f)+'円','あるはずの現金 '+yen(f+r.cash)+'円']:[],c!=null?['数えた現金 '+yen(c)+'円','差 '+yen(c-(f||0)-r.cash)+'円']:[]).join('\n')}
+
+/* ---- 画面 ---- */
+function LS(l){return'<div class="ls">'+l.map(function(x){return'<div class="l"><span>'+esc(x.nm)+' × '+x.n+'</span><span>'+yen(x.t)+'円</span></div>'}).join('')+'</div>'}
+function warn(){var h='';
+ if(!stored)h+='<p class="warn bad">この画面は記録を残せない。プライベートブラウズをやめて、Safariでふつうに開く。</p>';
+ if(/Line\/|FBAN|FBAV|Instagram|Slack/i.test(ua)||(IOS&&/CriOS|FxiOS|EdgiOS/.test(ua))||(IOS&&navigator.standalone))h+='<p class="warn bad">この開き方だと、Squareから戻れない。同じページをSafariで開き直す。</p>';
+ if(S.msg)h+='<div class="warn'+(S.msg.bad?' bad':'')+'">'+esc(S.msg.t)+'<br><button class="s" data-a="ack">わかった</button></div>';
+ var w=waits().filter(function(s){return !(S.view==='wait'&&s.id===S.cur)});
+ if(w.length&&S.view!=='wait')h+='<div class="warn">確かめ待ちが'+w.length+'件ある（まだ売上に入っていない）。'+w.slice(0,5).map(function(s){return'<br><button class="s" data-a="fix" data-i="'+s.id+'">'+esc(s.no)+'　'+yen(s.tot)+'円を確かめる</button>'}).join('')+'</div>';
+ return h}
+function vMenu(){var T=sumL(lines()),none=ev().items.every(function(i){return i.v.every(function(v){return v[2]===null})});
+ return(none?'<p class="warn">'+esc(ev().name)+'の値段はまだ入っていない。決まったら、ここで押せるようになる。</p>':'')+ev().items.map(function(i){return'<section class="it"><h2>'+esc(i.name)+'</h2><div class="sz">'+i.v.map(function(v){var k=i.id+'.'+v[0],n=S.cart[k]||0,off=v[2]===null;
+  return'<div class="v'+(n?' on':'')+'"><button class="add" data-a="add" data-k="'+k+'"'+(off?' disabled':'')+' aria-label="'+esc(i.name+' '+v[1])+'を1つ足す"><i>'+esc(v[1])+'</i><b>'+(off?'未定':yen(v[2])+'<small>円</small>')+'</b></button>'+(n?'<div class="ct"><button data-a="sub" data-k="'+k+'" aria-label="1つ減らす">−</button><b>'+n+'</b><button data-a="add" data-k="'+k+'" aria-label="1つ足す">＋</button></div>':'')+'</div>'}).join('')+'</div></section>'}).join('')+
+ '<div class="bar"><div class="sum"><span>合計</span><span><b id="total">'+yen(T)+'</b><small>円</small></span></div><div class="two"><button class="s" data-a="clear"'+(T?'':' disabled')+'>全部消す</button><button class="go" data-a="pay"'+(T?'':' disabled')+'>支払いへ</button></div></div>'}
+function vPay(){var l=lines(),T=sumL(l),ad=ev().items.some(function(i){return i.adult&&l.some(function(x){return x.k.indexOf(i.id+'.')===0})});
+ return'<div class="tot">合計<b>'+yen(T)+'<small>円</small></b></div>'+(ad?'<p class="warn">お酒がある。払ってもらう前に、年齢を確かめる。</p>':'')+'<div class="pay"><button class="pc" data-a="cash">現金<small>お釣りを出して、この画面に記録</small></button><button class="pk" data-a="sq" data-p="card">カード<small>'+(api()?'Squareの画面が開く':'Squareに金額を打つ')+'</small></button><button class="pp" data-a="sq" data-p="paypay">PayPay<small>'+(api()?'Squareの画面が開く':'Squareに金額を打つ')+'</small></button></div>'+LS(l)+'<button class="s w" data-a="menu">品を選び直す</button>'}
+function vCash(){var l=lines(),T=sumL(l),g=S.got,r=g-T,ok=g>0&&r>=0;
+ return'<div class="tot">現金<b>'+yen(T)+'<small>円</small></b></div><div class="ch'+(ok?' ok':'')+'"><p><span>預かり</span><span>'+yen(g)+'円</span></p><div class="sum"><span>'+(g&&r<0?'あと':'お釣り')+'</span><span><b id="change">'+yen(g?Math.abs(r):0)+'</b><small>円</small></span></div></div><div class="cs">'+[['ぴったり',-1],['+1,000',1000],['+5,000',5000],['+10,000',10000],['+500',500],['+100',100],['消す',0]].map(function(b){return'<button data-a="got" data-g="'+b[1]+'">'+b[0]+'</button>'}).join('')+'</div><button class="go" data-a="cashdone"'+(ok?'':' disabled')+'>もらった・お釣りを渡した</button><p></p><button class="s w" data-a="pay">支払い方法に戻る</button>'}
+function vWait(){var s=sale(S.cur);if(!s)return vMenu();var nm=LK[s.pay],hand=s.via==='hand',slow=Date.now()-s.at>3500;
+ var fix='<div class="st"><button class="s" data-a="ok">'+(ask==='ok'?'本当に'+yen(s.tot)+'円ある。売上に入れる':hand?'「承認済み」を見た':'取引に'+yen(s.tot)+'円がある。通った')+'</button><button class="s" data-a="ng">'+(ask==='ng'?'本当にない。払ってもらい直す':hand?'やめた・通らなかった':'取引にない。通っていない')+'</button><button class="s" data-a="later">あとで確かめる（次のお客さんへ）</button></div>';
+ return'<div class="tot">'+nm+'<b>'+yen(s.tot)+'<small>円</small></b></div>'+(hand?'<div class="box"><h3>Squareアプリで会計する</h3><p>Squareを開いて「'+yen(s.tot)+'円」を打ち、'+nm+'で払ってもらう。「承認済み」を見たら、ここに戻って押す。</p>'+fix+'</div>':'<div class="box"><h3>Squareで払ってもらっている</h3><p>終わると、自動でここに戻って「完了」になる。まだ売上には入っていない。</p></div>'+(slow||s.off?'<div class="box"><h3>戻らない・開かない時</h3><p>Squareアプリの「取引」を開いて、'+esc(s.no)+' と '+yen(s.tot)+'円を探す。<b>見る前に、もう一度払ってもらわない。</b></p>'+fix+'</div>':'<p class="m">戻らない時の直し方は、少し待つと下に出る。</p>'))+LS(s.l)}
+function vDone(){var s=sale(S.cur);if(!s)return vMenu();
+ return'<div class="done">'+(s.test?'試しが通った':'完了')+'<b>'+yen(s.tot)+'円</b>'+LK[s.pay]+(s.pay==='cash'?'　お釣り '+yen(s.got-s.tot)+'円':'　'+(s.by==='square'?'Squareから「成功」が戻った':'手で確かめた'))+'</div>'+(s.test?'<p class="warn">100円はSquareの「取引」から返金する。この100円は売上に入っていない。</p>':'<div class="box"><h3>作る人に伝える</h3>'+s.l.map(function(x){return'<div class="l"><span>'+esc(x.nm)+'</span><span><b>× '+x.n+'</b></span></div>'}).join('')+'</div>')+'<button class="go" data-a="next">次のお客さん</button>'}
+function vSum(){var d=dk(Date.now()),r=day(d),f=S.float[d],c=S.count[d];
+ return'<div class="tot">今日の売上（'+esc(S.dev||'この電話')+'の分）<b>'+yen(r.all)+'<small>円</small></b>'+r.n+'会計</div><div class="box"><table><tr><td><b>現金</b></td><td><b id="cashsum">'+yen(r.cash)+'円</b></td></tr><tr><td><b>Square</b></td><td><b id="sqsum">'+yen(r.sq)+'円</b></td></tr><tr><td>　カード</td><td>'+yen(r.card)+'円</td></tr><tr><td>　PayPay</td><td>'+yen(r.paypay)+'円</td></tr>'+(r.wait?'<tr><td>確かめ待ち（入れていない）</td><td>'+yen(r.wait)+'円</td></tr>':'')+'</table></div><div class="box"><h3>売れた数</h3><table>'+(Object.keys(r.q).map(function(k){return'<tr><td>'+esc(r.q[k].nm)+'</td><td>'+r.q[k].n+'</td><td>'+yen(r.q[k].t)+'円</td></tr>'}).join('')||'<tr><td>まだない</td></tr>')+'</table></div>'+
+ '<div class="box"><h3>締め（現金を合わせる）</h3><label>始めのお釣り（円）<input id="fl" inputmode="numeric" value="'+(f!=null?f:'')+'"></label><label>数えた現金、全部で（円）<input id="cn" inputmode="numeric" value="'+(c!=null?c:'')+'"></label><button class="s w" data-a="close">計算する</button>'+(f!=null?'<table><tr><td>あるはずの現金</td><td>'+yen(f+r.cash)+'円</td></tr>'+(c!=null?'<tr><td><b>差</b></td><td><b id="diff">'+yen(c-f-r.cash)+'円</b></td></tr>':'')+'</table>':'')+'</div><button class="go" data-a="copy">今日のまとめをコピー</button><p class="m">記録はこの電話の中だけにある。締めたら必ずコピーして送る。Squareの合計は、Squareアプリの売上と見比べる。</p>'+
+ '<div class="box"><h3>会計の一覧</h3><table>'+r.a.slice().reverse().map(function(s){return'<tr class="'+(s.st==='void'?'x':'')+'"><td>'+hm(s.at)+' '+esc(s.no)+'<br>'+s.l.map(function(x){return esc(x.sh)+'×'+x.n}).join(' ')+'</td><td>'+yen(s.tot)+'円<br>'+LK[s.pay]+'</td><td>'+(s.st==='paid'?'<button class="s" data-a="void" data-i="'+s.id+'">'+(ask===s.id?(s.pay==='cash'?'本当に取り消す':'返金した。取り消す'):'取り消す')+'</button>':s.st==='wait'?'<button class="s" data-a="fix" data-i="'+s.id+'">確かめる</button>':'なし')+'</td></tr>'}).join('')+'</table></div>'}
+function vSet(){return'<div class="box"><label>この電話の番号（お客さんのレシートにも出る。人の名前は入れない）<input id="dv" maxlength="12" value="'+esc(S.dev)+'" placeholder="例: 1番"></label><label>イベント<select id="es">'+EVENTS.map(function(e){return'<option value="'+e.id+'"'+(e.id===S.ev?' selected':'')+'>'+esc(e.name)+'</option>'}).join('')+'</select></label><button class="go" data-a="saveset">決める</button></div><div class="box"><h3>Squareとのつなぎ</h3><p>'+(!APP_ID?'まだ登録していない。カードとPayPayは、金額を見てSquareに手で打つ形で動く。':S.hand?'手で打つ形にしている。':'カードとPayPayを押すと、Squareの画面が開く。')+'</p>'+(APP_ID?'<button class="s w" data-a="hand">'+(S.hand?'自動で開く形に戻す':'うまく動かないので、手で打つ形にする')+'</button>':'')+'</div><div class="box"><h3>100円で試す</h3><p>本当に100円を払って、あとで返金する。売上には入らない。</p><div class="sz"><button class="s" data-a="test" data-p="card">カードで試す</button><button class="s" data-a="test" data-p="paypay">PayPayで試す</button></div></div>'}
+function draw(){$('ttl').innerHTML=esc(ev().name)+'<small>'+esc(S.dev||'電話の番号がまだ')+'</small>';
+ $('m').innerHTML=warn()+({menu:vMenu,pay:vPay,cash:vCash,wait:vWait,done:vDone,sum:vSum,set:vSet}[S.view]||vMenu)()}
+function num(id){var t=$(id).value;if(t.normalize)t=t.normalize('NFKC');t=t.replace(/[^0-9]/g,'');return t===''?null:parseInt(t,10)}
+function go(v){S.view=v;window.scrollTo(0,0)}
+var A={
+ add:function(d){S.cart[d.k]=(S.cart[d.k]||0)+1},sub:function(d){S.cart[d.k]--;if(S.cart[d.k]<1)delete S.cart[d.k]},
+ clear:function(){S.cart={};S.got=0},menu:function(){go('menu')},pay:function(){S.got=0;if(lines().length)go('pay')},cash:function(){S.got=0;go('cash')},
+ got:function(d){var g=+d.g;S.got=g<0?sumL(lines()):g?S.got+g:0},
+ cashdone:function(){var l=lines(),T=sumL(l);if(!l.length||S.got<T)return;S.no++;var s={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),no:(S.dev||'電話')+'-'+S.no,ev:S.ev,at:Date.now(),done:Date.now(),l:l,tot:T,got:S.got,pay:'cash',st:'paid'};S.sales.push(s);S.cur=s.id;S.cart={};S.got=0;go('done')},
+ next:function(){S.cur='';S.msg=null;go('menu')},ack:function(){S.msg=null},later:function(){S.cur='';go('menu')},fix:function(d){S.cur=d.i;go('wait')},
+ ok:function(){if(sale(S.cur).via!=='hand'&&ask!=='ok'){nask='ok';return}var s=sale(S.cur);if(s.st==='wait'){s.st='paid';s.by='hand';s.done=Date.now()}S.msg=null;go('done')},
+ ng:function(){if(ask!=='ng'){nask='ng';return}var s=sale(S.cur);if(s.st==='wait')fail(s,'「通っていない」にした。支払い方法を選び直す。')},
+ 'void':function(d){if(ask!==d.i){nask=d.i;return}var s=sale(d.i);s.st='void';s.why='取り消し'},
+ close:function(){var d=dk(Date.now()),f=num('fl'),c=num('cn');S.float[d]=f;S.count[d]=c},
+ saveset:function(){var n=$('dv').value.trim(),e=$('es').value;if(e!==S.ev){S.ev=e;S.cart={};S.got=0}S.dev=n;if(n)go('menu')},hand:function(){S.hand=!S.hand}},nask='';
+document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null;if(!b||b.disabled)return;var d=b.dataset,a=d.a;
+ if(b.id==='bh')return ask='',mut(function(){var s=sale(S.cur);go(s&&s.st==='wait'?'wait':'menu')});
+ if(b.id==='bs')return ask='',mut(function(){go('sum')});if(b.id==='bc')return ask='',mut(function(){go('set')});
+ if(!a)return;if(a==='sq')return start(d.p);if(a==='test')return start(d.p,1);
+ if(a==='copy'){var t=text(),dn=function(ok){b.textContent=ok?'コピーした':'コピーできない。画面を写真に撮る'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){dn(1)},function(){dn(0)});else dn(0);return}
+ nask='';
+ load();A[a](d);save();ask=nask;draw()});
+window.addEventListener('storage',function(e){if(e.key===K){load();if(S.view!=='set'&&S.view!=='sum')draw()}});
+document.addEventListener('visibilitychange',function(){if(!document.hidden){load();if(S.view!=='set'&&S.view!=='sum')draw()}});
+window.addEventListener('pageshow',function(){load();draw()});
+load();back();if(!S.dev&&S.view==='menu'&&!S.sales.length)S.view='set';save();draw();
+if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(function(){});
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
+})();
+</script></body></html>
