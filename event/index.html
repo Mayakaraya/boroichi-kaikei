@@ -66,13 +66,11 @@ var EVENTS=[
   {id:'roll',name:'NAWODロール',short:'ロール',v:[['h','ハーフ',500],['f','フル',1000]]},
   {id:'pork',name:'ブラックポークカリー＆ライス',short:'ポークカリー',v:[['h','ハーフ',700],['f','フル',1400]]},
   {id:'cashew',name:'スパイスカシュー',short:'カシュー',v:[['o','1つ',500]]}]},
- // ラップスターは値段が決まったら、null を数字に変えるだけ
  {id:'starz1229',name:'ラップスター 12/29',items:[
-  {id:'kottu',name:'コットゥロティ',short:'コットゥ',v:[['o','1つ',null]]},
-  {id:'top',name:'トッピング',short:'トッピング',v:[['m','肉',null],['c','チーズ',null],['g','グリーンチリペースト',null]]},
-  {id:'tea',name:'スリランカ式ミルクティー',short:'ミルクティー',v:[['o','1つ',null]]},
-  {id:'egb',name:'EGB',short:'EGB',v:[['o','1つ',null]]},
-  {id:'lion',name:'ライオンラガー',short:'ライオン',adult:1,v:[['o','1つ',null]]}]}];
+  {id:'kottu',name:'コットゥロティ',short:'コットゥ',v:[['o','コットゥ',1200],['m','肉のせ',1600]],own:1},
+  {id:'top',name:'足すもの',short:'',v:[['c','チーズ',200]],own:1},
+  {id:'tea',name:'飲み物',short:'',v:[['o','キリテー',500],['g','EGB',700]],own:1},
+  {id:'sake',name:'お酒（20歳から）',short:'',adult:1,v:[['r','ラムキリテー',800],['l','ライオンラガー',800]],own:1}]}];
 /* ======================== */
 var K='nawod-kaikei-1',LK={cash:'現金',card:'カード',paypay:'PayPay'};
 var $=function(i){return document.getElementById(i)},yen=function(n){return Number(n).toLocaleString('ja-JP')};
@@ -80,12 +78,12 @@ var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return'&#'+c
 var dk=function(t){var d=new Date(t);return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())},hm=function(t){var d=new Date(t);return d.getHours()+':'+p2(d.getMinutes())};
 var ua=navigator.userAgent,AND=/Android/i.test(ua),IOS=/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
 var HERE=location.origin+location.pathname.replace(/index\.html$/,''),S,stored=true,ask='',launchedAt=0;
-function fresh(){return{dev:'',ev:EVENTS[0].id,no:0,cart:{},got:0,view:'menu',cur:'',msg:null,sales:[],float:{},count:{},hand:false}}
+function fresh(){return{dev:'',ev:'starz1229',no:0,cart:{},got:0,view:'menu',cur:'',msg:null,sales:[],float:{},count:{},hand:false}}
 function load(){S=fresh();try{var o=JSON.parse(localStorage.getItem(K));if(o&&o.sales)for(var k in o)S[k]=o[k]}catch(e){}}
 function save(){try{localStorage.setItem(K,JSON.stringify(S));stored=true}catch(e){stored=false}}
 function mut(f){load();f();save();draw()}
 function ev(){return EVENTS.filter(function(e){return e.id===S.ev})[0]||EVENTS[0]}
-function lines(cart){var r=[];ev().items.forEach(function(i){i.v.forEach(function(v){var n=(cart||S.cart)[i.id+'.'+v[0]];if(n&&v[2]!==null)r.push({k:i.id+'.'+v[0],nm:i.name+(i.v.length>1?' '+v[1]:''),sh:i.short+(i.v.length>1?v[1]:''),n:n,p:v[2],t:n*v[2]})})});return r}
+function lines(cart){var r=[];ev().items.forEach(function(i){i.v.forEach(function(v){var n=(cart||S.cart)[i.id+'.'+v[0]];if(n&&v[2]!==null)r.push({k:i.id+'.'+v[0],nm:i.own?v[1]:i.name+(i.v.length>1?' '+v[1]:''),sh:i.own?v[1]:i.short+(i.v.length>1?v[1]:''),n:n,p:v[2],t:n*v[2]})})});return r}
 function sumL(l){return l.reduce(function(a,x){return a+x.t},0)}
 function sale(id){return S.sales.filter(function(s){return s.id===id})[0]}
 function api(){return !!APP_ID&&!S.hand&&(IOS||AND)}
@@ -150,7 +148,7 @@ function vMenu(){var T=sumL(lines()),none=ev().items.every(function(i){return i.
   return'<div class="v'+(n?' on':'')+'"><button class="add" data-a="add" data-k="'+k+'"'+(off?' disabled':'')+' aria-label="'+esc(i.name+' '+v[1])+'を1つ足す"><i>'+esc(v[1])+'</i><b>'+(off?'未定':yen(v[2])+'<small>円</small>')+'</b></button>'+(n?'<div class="ct"><button data-a="sub" data-k="'+k+'" aria-label="1つ減らす">−</button><b>'+n+'</b><button data-a="add" data-k="'+k+'" aria-label="1つ足す">＋</button></div>':'')+'</div>'}).join('')+'</div></section>'}).join('')+
  '<div class="bar"><div class="sum"><span>合計</span><span><b id="total">'+yen(T)+'</b><small>円</small></span></div><div class="two"><button class="s" data-a="clear"'+(T?'':' disabled')+'>全部消す</button><button class="go" data-a="pay"'+(T?'':' disabled')+'>支払いへ</button></div></div>'}
 function vPay(){var l=lines(),T=sumL(l),ad=ev().items.some(function(i){return i.adult&&l.some(function(x){return x.k.indexOf(i.id+'.')===0})});
- return'<div class="tot">合計<b>'+yen(T)+'<small>円</small></b></div>'+(ad?'<p class="warn">お酒がある。払ってもらう前に、年齢を確かめる。</p>':'')+'<div class="pay"><button class="pc" data-a="cash">現金<small>お釣りを出して、この画面に記録</small></button><button class="pk" data-a="sq" data-p="card">カード<small>'+(api()?'Squareの画面が開く':'Squareに金額を打つ')+'</small></button><button class="pp" data-a="sq" data-p="paypay">PayPay<small>'+(api()?'Squareの画面が開く':'Squareに金額を打つ')+'</small></button></div>'+LS(l)+'<button class="s w" data-a="menu">品を選び直す</button>'}
+ return'<div class="tot">合計<b>'+yen(T)+'<small>円</small></b></div>'+'<div class="pay"><button class="pc" data-a="cash">現金<small>お釣りを出して、この画面に記録</small></button><button class="pk" data-a="sq" data-p="card">カード<small>'+(api()?'Squareの画面が開く':'Squareに金額を打つ')+'</small></button><button class="pp" data-a="sq" data-p="paypay">PayPay<small>'+(api()?'Squareの画面が開く':'Squareに金額を打つ')+'</small></button></div>'+LS(l)+'<button class="s w" data-a="menu">品を選び直す</button>'}
 function vCash(){var l=lines(),T=sumL(l),g=S.got,r=g-T,ok=g>0&&r>=0;
  return'<div class="tot">現金<b>'+yen(T)+'<small>円</small></b></div><div class="ch'+(ok?' ok':'')+'"><p><span>預かり</span><span>'+yen(g)+'円</span></p><div class="sum"><span>'+(g&&r<0?'あと':'お釣り')+'</span><span><b id="change">'+yen(g?Math.abs(r):0)+'</b><small>円</small></span></div></div><div class="cs">'+[['ぴったり',-1],['+1,000',1000],['+5,000',5000],['+10,000',10000],['+500',500],['+100',100],['消す',0]].map(function(b){return'<button data-a="got" data-g="'+b[1]+'">'+b[0]+'</button>'}).join('')+'</div><button class="go" data-a="cashdone"'+(ok?'':' disabled')+'>もらった・お釣りを渡した</button><p></p><button class="s w" data-a="pay">支払い方法に戻る</button>'}
 function vWait(){var s=sale(S.cur);if(!s)return vMenu();var nm=LK[s.pay],hand=s.via==='hand',slow=Date.now()-s.at>3500;
@@ -188,7 +186,7 @@ document.addEventListener('click',function(e){var b=e.target.closest?e.target.cl
 window.addEventListener('storage',function(e){if(e.key===K){load();if(S.view!=='set'&&S.view!=='sum')draw()}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){load();if(S.view!=='set'&&S.view!=='sum')draw()}});
 window.addEventListener('pageshow',function(){load();draw()});
-load();back();if(!S.dev&&S.view==='menu'&&!S.sales.length)S.view='set';save();draw();
+load();if(S.ev==='mimi1226'&&!S.mv){S.ev='starz1229';S.cart={};S.got=0;S.cur='';S.view='menu';S.mv=1}back();if(!S.dev&&S.view==='menu'&&!S.sales.length)S.view='set';save();draw();
 if('serviceWorker' in navigator&&window.isSecureContext)navigator.serviceWorker.register('sw.js').catch(function(){});
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(function(){});
 })();
