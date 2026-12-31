@@ -1,5 +1,5 @@
 // 電波が切れても画面を開けるように、最後の版を電話に残す。Squareからの戻りの中身は残さない
-var C='nawod-kaikei-page-4';
+var C='nawod-kaikei-page-5';
 self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.add('./')}).then(function(){return self.skipWaiting()}))});
 self.addEventListener('activate',function(e){e.waitUntil(self.clients.claim())});
 self.addEventListener('fetch',function(e){

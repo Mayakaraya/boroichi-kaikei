@@ -128,10 +128,13 @@ function fail(s,t){s.st='void';s.why=t;S.msg={bad:1,t:t};
  if(!Object.keys(S.cart).length&&s.ev===S.ev){s.l.forEach(function(x){S.cart[x.k]=x.n});S.view='pay'}else if(S.view==='wait')S.view='menu';S.cur=''}
 
 /* ---- 集計 ---- */
+var VD='';
+function days(){var o={};S.sales.forEach(function(s){if(s.ev===S.ev&&!s.test)o[dk(s.at)]=1});return Object.keys(o).sort().reverse()}
+function vd(){var t=dk(Date.now()),a=days();return VD||(a.indexOf(t)>=0||!a.length?t:a[0])}
 function day(d){var a=S.sales.filter(function(s){return dk(s.at)===d&&s.ev===S.ev&&!s.test}),r={a:a,cash:0,card:0,paypay:0,n:0,q:{},wait:0};
  a.forEach(function(s){if(s.st==='wait')r.wait+=s.tot;if(s.st!=='paid')return;r[s.pay]+=s.tot;r.n++;s.l.forEach(function(x){var o=r.q[x.k]=r.q[x.k]||{nm:x.nm,n:0,t:0};o.n+=x.n;o.t+=x.t})});
  var q={};ev().items.forEach(function(i){i.v.forEach(function(v){var k=i.id+'.'+v[0];if(r.q[k])q[k]=r.q[k]})});r.q=q;r.sq=r.card+r.paypay;r.all=r.sq+r.cash;return r}
-function text(){var d=dk(Date.now()),r=day(d),f=S.float[d],c=S.count[d];
+function text(){var d=vd(),r=day(d),f=S.float[d],c=S.count[d];
  return[ev().name+' / '+(S.dev||'電話')+' / '+d+' '+hm(Date.now()),'合計 '+yen(r.all)+'円（'+r.n+'会計）','現金 '+yen(r.cash)+'円','Square '+yen(r.sq)+'円（カード '+yen(r.card)+' / PayPay '+yen(r.paypay)+'）'].concat(r.wait?['確かめ待ち '+yen(r.wait)+'円（合計に入れていない）']:[],Object.keys(r.q).map(function(k){return r.q[k].nm+' '+r.q[k].n+' / '+yen(r.q[k].t)+'円'}),f!=null?['始めのお釣り '+yen(f)+'円','あるはずの現金 '+yen(f+r.cash)+'円']:[],c!=null?['数えた現金 '+yen(c)+'円','差 '+yen(c-(f||0)-r.cash)+'円']:[]).join('\n')}
 
 /* ---- 画面 ---- */
@@ -156,9 +159,9 @@ function vWait(){var s=sale(S.cur);if(!s)return vMenu();var nm=LK[s.pay],hand=s.
  return'<div class="tot">'+nm+'<b>'+yen(s.tot)+'<small>円</small></b></div>'+(hand?'<div class="box"><h3>Squareアプリで会計する</h3><p>Squareを開いて「'+yen(s.tot)+'円」を打ち、'+nm+'で払ってもらう。「承認済み」を見たら、ここに戻って押す。</p>'+fix+'</div>':'<div class="box"><h3>Squareで払ってもらっている</h3><p>終わると、自動でここに戻って「完了」になる。まだ売上には入っていない。</p></div>'+(slow||s.off?'<div class="box"><h3>戻らない・開かない時</h3><p>Squareアプリの「取引」を開いて、'+esc(s.no)+' と '+yen(s.tot)+'円を探す。<b>見る前に、もう一度払ってもらわない。</b></p>'+fix+'</div>':'<p class="m">戻らない時の直し方は、少し待つと下に出る。</p>'))+LS(s.l)}
 function vDone(){var s=sale(S.cur);if(!s)return vMenu();
  return'<div class="done">'+(s.test?'試しが通った':'完了')+'<b>'+yen(s.tot)+'円</b>'+LK[s.pay]+(s.pay==='cash'?'　お釣り '+yen(s.got-s.tot)+'円':'　'+(s.by==='square'?'Squareから「成功」が戻った':'手で確かめた'))+'</div>'+(s.test?'<p class="warn">100円はSquareの「取引」から返金する。この100円は売上に入っていない。</p>':'<div class="box"><h3>作る人に伝える</h3>'+s.l.map(function(x){return'<div class="l"><span>'+esc(x.nm)+'</span><span><b>× '+x.n+'</b></span></div>'}).join('')+'</div>')+'<button class="go" data-a="next">次のお客さん</button>'}
-function vSum(){var d=dk(Date.now()),r=day(d),f=S.float[d],c=S.count[d];
- return'<div class="tot">今日の売上（'+esc(S.dev||'この電話')+'の分）<b>'+yen(r.all)+'<small>円</small></b>'+r.n+'会計</div><div class="box"><table><tr><td><b>現金</b></td><td><b id="cashsum">'+yen(r.cash)+'円</b></td></tr><tr><td><b>Square</b></td><td><b id="sqsum">'+yen(r.sq)+'円</b></td></tr><tr><td>　カード</td><td>'+yen(r.card)+'円</td></tr><tr><td>　PayPay</td><td>'+yen(r.paypay)+'円</td></tr>'+(r.wait?'<tr><td>確かめ待ち（入れていない）</td><td>'+yen(r.wait)+'円</td></tr>':'')+'</table></div><div class="box"><h3>売れた数</h3><table>'+(Object.keys(r.q).map(function(k){return'<tr><td>'+esc(r.q[k].nm)+'</td><td>'+r.q[k].n+'</td><td>'+yen(r.q[k].t)+'円</td></tr>'}).join('')||'<tr><td>まだない</td></tr>')+'</table></div>'+
- '<div class="box"><h3>締め（現金を合わせる）</h3><label>始めのお釣り（円）<input id="fl" inputmode="numeric" value="'+(f!=null?f:'')+'"></label><label>数えた現金、全部で（円）<input id="cn" inputmode="numeric" value="'+(c!=null?c:'')+'"></label><button class="s w" data-a="close">計算する</button>'+(f!=null?'<table><tr><td>あるはずの現金</td><td>'+yen(f+r.cash)+'円</td></tr>'+(c!=null?'<tr><td><b>差</b></td><td><b id="diff">'+yen(c-f-r.cash)+'円</b></td></tr>':'')+'</table>':'')+'</div><button class="go" data-a="copy">今日のまとめをコピー</button><p class="m">記録はこの電話の中だけにある。締めたら必ずコピーして送る。Squareの合計は、Squareアプリの売上と見比べる。</p>'+
+function vSum(){var d=vd(),r=day(d),f=S.float[d],c=S.count[d],ds=days();if(ds.indexOf(d)<0)ds.unshift(d);
+ return'<label>見る日<select id="ds">'+ds.map(function(x){return'<option value="'+x+'"'+(x===d?' selected':'')+'>'+x+'</option>'}).join('')+'</select></label><div class="tot">'+d+' の売上（'+esc(S.dev||'この電話')+'の分）<b>'+yen(r.all)+'<small>円</small></b>'+r.n+'会計</div><div class="box"><table><tr><td><b>現金</b></td><td><b id="cashsum">'+yen(r.cash)+'円</b></td></tr><tr><td><b>Square</b></td><td><b id="sqsum">'+yen(r.sq)+'円</b></td></tr><tr><td>　カード</td><td>'+yen(r.card)+'円</td></tr><tr><td>　PayPay</td><td>'+yen(r.paypay)+'円</td></tr>'+(r.wait?'<tr><td>確かめ待ち（入れていない）</td><td>'+yen(r.wait)+'円</td></tr>':'')+'</table></div><div class="box"><h3>売れた数</h3><table>'+(Object.keys(r.q).map(function(k){return'<tr><td>'+esc(r.q[k].nm)+'</td><td>'+r.q[k].n+'</td><td>'+yen(r.q[k].t)+'円</td></tr>'}).join('')||'<tr><td>まだない</td></tr>')+'</table></div>'+
+ '<div class="box"><h3>締め（現金を合わせる）</h3><label>始めのお釣り（円）<input id="fl" inputmode="numeric" value="'+(f!=null?f:'')+'"></label><label>数えた現金、全部で（円）<input id="cn" inputmode="numeric" value="'+(c!=null?c:'')+'"></label><button class="s w" data-a="close">計算する</button>'+(f!=null?'<table><tr><td>あるはずの現金</td><td>'+yen(f+r.cash)+'円</td></tr>'+(c!=null?'<tr><td><b>差</b></td><td><b id="diff">'+yen(c-f-r.cash)+'円</b></td></tr>':'')+'</table>':'')+'</div><button class="go" data-a="copy">この日のまとめをコピー</button><p class="m">記録はこの電話の中だけにある。締めたら必ずコピーして送る。Squareの合計は、Squareアプリの売上と見比べる。</p>'+
  '<div class="box"><h3>会計の一覧</h3><table>'+r.a.slice().reverse().map(function(s){return'<tr class="'+(s.st==='void'?'x':'')+'"><td>'+hm(s.at)+' '+esc(s.no)+'<br>'+s.l.map(function(x){return esc(x.sh)+'×'+x.n}).join(' ')+'</td><td>'+yen(s.tot)+'円<br>'+LK[s.pay]+'</td><td>'+(s.st==='paid'?'<button class="s" data-a="void" data-i="'+s.id+'">'+(ask===s.id?(s.pay==='cash'?'本当に取り消す':'返金した。取り消す'):'取り消す')+'</button>':s.st==='wait'?'<button class="s" data-a="fix" data-i="'+s.id+'">確かめる</button>':'なし')+'</td></tr>'}).join('')+'</table></div>'}
 function vSet(){return'<div class="box"><label>この電話の番号（お客さんのレシートにも出る。人の名前は入れない）<input id="dv" maxlength="12" value="'+esc(S.dev)+'" placeholder="例: 1番"></label><label>イベント<select id="es">'+EVENTS.map(function(e){return'<option value="'+e.id+'"'+(e.id===S.ev?' selected':'')+'>'+esc(e.name)+'</option>'}).join('')+'</select></label><button class="go" data-a="saveset">決める</button></div><div class="box"><h3>Squareとのつなぎ</h3><p>'+(!APP_ID?'まだ登録していない。カードとPayPayは、金額を見てSquareに手で打つ形で動く。':S.hand?'手で打つ形にしている。':'カードとPayPayを押すと、Squareの画面が開く。')+'</p>'+(APP_ID?'<button class="s w" data-a="hand">'+(S.hand?'自動で開く形に戻す':'うまく動かないので、手で打つ形にする')+'</button>':'')+'</div><div class="box"><h3>100円で試す</h3><p>本当に100円を払って、あとで返金する。売上には入らない。</p><div class="sz"><button class="s" data-a="test" data-p="card">カードで試す</button><button class="s" data-a="test" data-p="paypay">PayPayで試す</button></div></div>'}
 function draw(){$('ttl').innerHTML=esc(ev().name)+'<small>'+esc(S.dev||'電話の番号がまだ')+'</small>';
@@ -174,15 +177,16 @@ var A={
  ok:function(){if(sale(S.cur).via!=='hand'&&ask!=='ok'){nask='ok';return}var s=sale(S.cur);if(s.st==='wait'){s.st='paid';s.by='hand';s.done=Date.now()}S.msg=null;go('done')},
  ng:function(){if(ask!=='ng'){nask='ng';return}var s=sale(S.cur);if(s.st==='wait')fail(s,'「通っていない」にした。支払い方法を選び直す。')},
  'void':function(d){if(ask!==d.i){nask=d.i;return}var s=sale(d.i);s.st='void';s.why='取り消し'},
- close:function(){var d=dk(Date.now()),f=num('fl'),c=num('cn');S.float[d]=f;S.count[d]=c},
+ close:function(){var d=vd(),f=num('fl'),c=num('cn');S.float[d]=f;S.count[d]=c},
  saveset:function(){var n=$('dv').value.trim(),e=$('es').value;if(e!==S.ev){S.ev=e;S.cart={};S.got=0}S.dev=n;if(n)go('menu')},hand:function(){S.hand=!S.hand}},nask='';
 document.addEventListener('click',function(e){var b=e.target.closest?e.target.closest('button'):null;if(!b||b.disabled)return;var d=b.dataset,a=d.a;
  if(b.id==='bh')return ask='',mut(function(){var s=sale(S.cur);go(s&&s.st==='wait'?'wait':'menu')});
- if(b.id==='bs')return ask='',mut(function(){go('sum')});if(b.id==='bc')return ask='',mut(function(){go('set')});
+ if(b.id==='bs')return ask='',VD='',mut(function(){go('sum')});if(b.id==='bc')return ask='',mut(function(){go('set')});
  if(!a)return;if(a==='sq')return start(d.p);if(a==='test')return start(d.p,1);
  if(a==='copy'){var t=text(),dn=function(ok){b.textContent=ok?'コピーした':'コピーできない。画面を写真に撮る'};if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){dn(1)},function(){dn(0)});else dn(0);return}
  nask='';
  load();A[a](d);save();ask=nask;draw()});
+document.addEventListener('change',function(e){if(e.target&&e.target.id==='ds'){VD=e.target.value;ask='';load();draw()}});
 window.addEventListener('storage',function(e){if(e.key===K){load();if(S.view!=='set'&&S.view!=='sum')draw()}});
 document.addEventListener('visibilitychange',function(){if(!document.hidden){load();if(S.view!=='set'&&S.view!=='sum')draw()}});
 window.addEventListener('pageshow',function(){load();draw()});
